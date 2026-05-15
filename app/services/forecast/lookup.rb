@@ -3,10 +3,12 @@
 class Forecast::Lookup
   CACHE_EXPIRATION = 30.minutes
 
-  def self.call(query:, unit:, geocoder: ExternalApi::NominatimClient.new, weather_client: ExternalApi::OpenMeteoClient.new, cache: Rails.cache)
+  def self.call(query:, unit:, search_mode:, country_code:, geocoder: Forecast::Geocoder.new, weather_client: ExternalApi::OpenMeteoClient.new, cache: Rails.cache)
     new(
       query: query,
       unit: unit,
+      search_mode: search_mode,
+      country_code: country_code,
       geocoder: geocoder,
       weather_client: weather_client,
       cache: cache
@@ -21,9 +23,33 @@ class Forecast::Lookup
     Forecast::Unit.normalize(unit)
   end
 
-  def initialize(query:, unit:, geocoder:, weather_client:, cache:)
+  def self.normalize_search_mode(search_mode)
+    Forecast::SearchMode.normalize(search_mode)
+  end
+
+  def self.normalize_country_code(country_code)
+    Forecast::Country.normalize(country_code)
+  end
+
+  def self.cached?(query:, unit:, search_mode:, country_code:, cache: Rails.cache)
+    normalized_query = normalize_query(query)
+    return false if normalized_query.empty?
+
+    cache.exist?(
+      Forecast::CacheKey.build(
+        query: normalized_query,
+        unit: normalize_unit(unit),
+        search_mode: normalize_search_mode(search_mode),
+        country_code: normalize_country_code(country_code)
+      )
+    )
+  end
+
+  def initialize(query:, unit:, search_mode:, country_code:, geocoder:, weather_client:, cache:)
     @query = self.class.normalize_query(query)
     @unit = self.class.normalize_unit(unit)
+    @search_mode = self.class.normalize_search_mode(search_mode)
+    @country_code = self.class.normalize_country_code(country_code)
     @geocoder = geocoder
     @weather_client = weather_client
     @cache = cache
@@ -45,10 +71,10 @@ class Forecast::Lookup
 
   private
 
-  attr_reader :query, :unit, :geocoder, :weather_client, :cache
+  attr_reader :query, :unit, :search_mode, :country_code, :geocoder, :weather_client, :cache
 
   def build_result
-    location = geocoder.search(query)
+    location = geocoder.search(query: query, search_mode: search_mode, country_code: country_code)
     return Forecast::Result.no_location(unit: unit) if location.nil?
 
     Forecast::Result.success(
@@ -63,6 +89,6 @@ class Forecast::Lookup
   end
 
   def cache_key
-    Forecast::CacheKey.build(query: query, unit: unit)
+    Forecast::CacheKey.build(query: query, unit: unit, search_mode: search_mode, country_code: country_code)
   end
 end

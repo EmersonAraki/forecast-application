@@ -9,6 +9,16 @@
       </div>
 
       <div class="field">
+        <%= form.label :search_mode, t("forecasts.index.search_mode_label") %>
+        <%= form.select :search_mode, [[t("forecasts.search_modes.postal_code"), Forecast::SearchMode::POSTAL_CODE], [t("forecasts.search_modes.address"), Forecast::SearchMode::ADDRESS]], selected: @search_mode %>
+      </div>
+
+      <div class="field">
+        <%= form.label :country_code, t("forecasts.index.country_label") %>
+        <%= form.select :country_code, Forecast::Country::ALL.map { |country_code| [t("forecasts.countries.#{country_code}"), country_code] }, selected: @country_code %>
+      </div>
+
+      <div class="field">
         <%= form.label :unit, t("forecasts.index.unit_label") %>
         <%= form.select :unit, [[t("forecasts.units.celsius"), Forecast::Unit::CELSIUS], [t("forecasts.units.fahrenheit"), Forecast::Unit::FAHRENHEIT]], selected: @unit %>
       </div>

@@ -12,7 +12,7 @@ class ForecastsController < ApplicationController
     to: Forecast::Config.rate_limit.count,
     within: Forecast::Config.rate_limit.window,
     only: :show,
-    if: -> { params[:query].present? },
+    if: -> { rate_limited_lookup? },
     with: :rate_limit_exceeded,
     store: Forecast::Config.rate_limit.store
   )
@@ -26,7 +26,7 @@ class ForecastsController < ApplicationController
   def show
     return render_blank_query if blank_query?
 
-    @result = Forecast::Lookup.call(query: @query, unit: @unit)
+    @result = Forecast::Lookup.call(query: @query, unit: @unit, search_mode: @search_mode, country_code: @country_code)
     render_forecast_result
   end
 
@@ -35,11 +35,15 @@ class ForecastsController < ApplicationController
   def set_default_search_options
     @query = ""
     @unit = Forecast::Lookup.normalize_unit(Forecast::Config.default_unit)
+    @search_mode = Forecast::SearchMode::POSTAL_CODE
+    @country_code = Forecast::Country::UNITED_STATES
   end
 
   def set_search_options_from_params
     @query = params[:query].to_s
     @unit = Forecast::Lookup.normalize_unit(params[:unit])
+    @search_mode = Forecast::Lookup.normalize_search_mode(params[:search_mode])
+    @country_code = Forecast::Lookup.normalize_country_code(params[:country_code])
   end
 
   def blank_query?
@@ -54,6 +58,15 @@ class ForecastsController < ApplicationController
 
   def render_forecast_result
     render :index, status: RESPONSE_STATUSES.fetch(@result.status)
+  end
+
+  def rate_limited_lookup?
+    params[:query].present? && !Forecast::Lookup.cached?(
+      query: params[:query],
+      unit: params[:unit],
+      search_mode: params[:search_mode],
+      country_code: params[:country_code]
+    )
   end
 
   def rate_limit_exceeded

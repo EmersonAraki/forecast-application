@@ -14,6 +14,8 @@ RSpec.describe "Forecasts", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Forecast")
       expect(response.body).to include("Postal code or address")
+      expect(response.body).to include("Postal / zip code")
+      expect(response.body).to include("United States")
       expect(response.body).to include("Celsius")
       expect(response.body).to include("Fahrenheit")
     end
@@ -48,9 +50,14 @@ RSpec.describe "Forecasts", type: :request do
         ]
       )
 
-      allow(Forecast::Lookup).to receive(:call).with(query: "Paris", unit: Forecast::Unit::CELSIUS).and_return(result)
+      allow(Forecast::Lookup).to receive(:call).with(
+        query: "Paris",
+        unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::ADDRESS,
+        country_code: Forecast::Country::FRANCE
+      ).and_return(result)
 
-      get "/forecast", params: { query: "Paris", unit: Forecast::Unit::CELSIUS }
+      get "/forecast", params: { query: "Paris", unit: Forecast::Unit::CELSIUS, search_mode: Forecast::SearchMode::ADDRESS, country_code: Forecast::Country::FRANCE }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Paris, Ile-de-France, France")
@@ -72,9 +79,14 @@ RSpec.describe "Forecasts", type: :request do
         from_cache: true
       )
 
-      allow(Forecast::Lookup).to receive(:call).with(query: "Paris", unit: Forecast::Unit::CELSIUS).and_return(result)
+      allow(Forecast::Lookup).to receive(:call).with(
+        query: "Paris",
+        unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES
+      ).and_return(result)
 
-      get "/forecast", params: { query: "Paris", unit: Forecast::Unit::CELSIUS }
+      get "/forecast", params: { query: "Paris", unit: Forecast::Unit::CELSIUS, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES }
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Retrieved from cache")
@@ -109,7 +121,7 @@ RSpec.describe "Forecasts", type: :request do
       get "/forecast", params: { query: "one more unique search", unit: Forecast::Unit::CELSIUS }
 
       expect(response).to have_http_status(:too_many_requests)
-      expect(response.body).to include("Too many forecast requests. Please wait a few minutes and try again.")
+      expect(response.body).to include("Too many forecast requests. Please wait until the rate limit resets and try again.")
     end
 
     it "does not call the lookup service after the rate limit is exceeded" do
@@ -122,6 +134,46 @@ RSpec.describe "Forecasts", type: :request do
       expect(Forecast::Lookup).not_to receive(:call)
 
       get "/forecast", params: { query: "blocked search", unit: Forecast::Unit::CELSIUS }
+    end
+
+    it "serves cached forecasts after the rate limit is exceeded" do
+      cached_result = Forecast::Result.success(
+        location: Forecast::Location.new(
+          name: "Paris, Ile-de-France, France",
+          latitude: 48.8535,
+          longitude: 2.3484
+        ),
+        unit: Forecast::Unit::CELSIUS,
+        daily_forecasts: [
+          Forecast::DailyForecast.new(date: Date.new(2026, 5, 14), min_temperature: 11.2, max_temperature: 20.4)
+        ],
+        from_cache: true
+      )
+
+      allow(Forecast::Lookup).to receive(:call).and_return(Forecast::Result.no_location)
+      allow(Forecast::Lookup).to receive(:call).with(
+        query: "Paris",
+        unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES
+      ).and_return(cached_result)
+      allow(Forecast::Lookup).to receive(:cached?).and_return(false)
+      allow(Forecast::Lookup).to receive(:cached?).with(
+        query: "Paris",
+        unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES
+      ).and_return(true)
+
+      30.times do
+        get "/forecast", params: { query: SecureRandom.uuid, unit: Forecast::Unit::CELSIUS }
+      end
+
+      get "/forecast", params: { query: "Paris", unit: Forecast::Unit::CELSIUS, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Paris, Ile-de-France, France")
+      expect(response.body).to include("Retrieved from cache")
     end
   end
 end

@@ -48,11 +48,80 @@ RSpec.describe Forecast::Lookup do
     end
   end
 
+  describe ".normalize_search_mode" do
+    it "defaults blank modes to postal code" do
+      expect(described_class.normalize_search_mode(nil)).to eq(Forecast::SearchMode::POSTAL_CODE)
+      expect(described_class.normalize_search_mode("")).to eq(Forecast::SearchMode::POSTAL_CODE)
+    end
+
+    it "supports address search" do
+      expect(described_class.normalize_search_mode(Forecast::SearchMode::ADDRESS)).to eq(Forecast::SearchMode::ADDRESS)
+    end
+  end
+
+  describe ".normalize_country_code" do
+    it "defaults blank countries to the United States" do
+      expect(described_class.normalize_country_code(nil)).to eq(Forecast::Country::UNITED_STATES)
+      expect(described_class.normalize_country_code("")).to eq(Forecast::Country::UNITED_STATES)
+    end
+
+    it "supports explicit countries" do
+      expect(described_class.normalize_country_code(Forecast::Country::GERMANY)).to eq(Forecast::Country::GERMANY)
+    end
+  end
+
+  describe ".cached?" do
+    it "returns true when a normalized query and unit are already cached" do
+      described_class.call(
+        query: " Paris ",
+        unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES,
+        geocoder: geocoder,
+        weather_client: weather_client,
+        cache: cache
+      )
+
+      expect(
+        described_class.cached?(
+          query: "paris",
+          unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
+          cache: cache
+        )
+      ).to eq(true)
+    end
+
+    it "returns false for cache misses and blank queries" do
+      expect(
+        described_class.cached?(
+          query: "Paris",
+          unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
+          cache: cache
+        )
+      ).to eq(false)
+      expect(
+        described_class.cached?(
+          query: " ",
+          unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
+          cache: cache
+        )
+      ).to eq(false)
+    end
+  end
+
   describe ".call" do
     it "returns validation failure for blank query without calling clients" do
       result = described_class.call(
         query: " ",
         unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES,
         geocoder: geocoder,
         weather_client: weather_client,
         cache: cache
@@ -67,6 +136,8 @@ RSpec.describe Forecast::Lookup do
       result = described_class.call(
         query: " Paris ",
         unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::ADDRESS,
+        country_code: Forecast::Country::FRANCE,
         geocoder: geocoder,
         weather_client: weather_client,
         cache: cache
@@ -77,7 +148,7 @@ RSpec.describe Forecast::Lookup do
       expect(result.daily_forecasts.length).to eq(7)
       expect(result.unit).to eq(Forecast::Unit::CELSIUS)
       expect(result).not_to be_from_cache
-      expect(geocoder).to have_received(:search).with("Paris")
+      expect(geocoder).to have_received(:search).with(query: "Paris", search_mode: Forecast::SearchMode::ADDRESS, country_code: Forecast::Country::FRANCE)
       expect(weather_client).to have_received(:forecast).with(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::CELSIUS)
     end
 
@@ -86,6 +157,8 @@ RSpec.describe Forecast::Lookup do
         described_class.call(
           query: "  Paris  ",
           unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
           geocoder: geocoder,
           weather_client: weather_client,
           cache: cache
@@ -100,6 +173,8 @@ RSpec.describe Forecast::Lookup do
       first_result = described_class.call(
         query: "Paris",
         unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES,
         geocoder: geocoder,
         weather_client: weather_client,
         cache: cache
@@ -107,6 +182,8 @@ RSpec.describe Forecast::Lookup do
       second_result = described_class.call(
         query: "Paris",
         unit: Forecast::Unit::CELSIUS,
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES,
         geocoder: geocoder,
         weather_client: weather_client,
         cache: cache
@@ -117,8 +194,8 @@ RSpec.describe Forecast::Lookup do
     end
 
     it "uses separate cache keys for celsius and fahrenheit" do
-      described_class.call(query: "Paris", unit: Forecast::Unit::CELSIUS, geocoder: geocoder, weather_client: weather_client, cache: cache)
-      described_class.call(query: "Paris", unit: Forecast::Unit::FAHRENHEIT, geocoder: geocoder, weather_client: weather_client, cache: cache)
+      described_class.call(query: "Paris", unit: Forecast::Unit::CELSIUS, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES, geocoder: geocoder, weather_client: weather_client, cache: cache)
+      described_class.call(query: "Paris", unit: Forecast::Unit::FAHRENHEIT, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES, geocoder: geocoder, weather_client: weather_client, cache: cache)
 
       expect(weather_client).to have_received(:forecast).with(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::CELSIUS).once
       expect(weather_client).to have_received(:forecast).with(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::FAHRENHEIT).once
@@ -131,6 +208,8 @@ RSpec.describe Forecast::Lookup do
         result = described_class.call(
           query: "missing place",
           unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
           geocoder: no_match_geocoder,
           weather_client: weather_client,
           cache: cache
@@ -151,6 +230,8 @@ RSpec.describe Forecast::Lookup do
         result = described_class.call(
           query: "Paris",
           unit: Forecast::Unit::CELSIUS,
+          search_mode: Forecast::SearchMode::POSTAL_CODE,
+          country_code: Forecast::Country::UNITED_STATES,
           geocoder: geocoder,
           weather_client: failing_weather_client,
           cache: cache
