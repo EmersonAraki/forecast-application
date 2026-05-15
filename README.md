@@ -1,27 +1,132 @@
-# README
+# Forecast Application
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Ruby on Rails application that retrieves a 7-day forecast by postal code, zip code, or address. It uses Nominatim for geocoding and Open-Meteo for forecast data.
 
-Things you may want to cover:
+## Requirements
 
-* Ruby version
+- Ruby 4.0.3
+- Bundler
+- SQLite
+- Docker and Docker Compose, if running with Docker
 
-* System dependencies
+## Configuration
 
-* Configuration
+The app reads forecast settings from environment variables.
 
-* Database creation
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FORECAST_DEFAULT_UNIT` | `celsius` | Default temperature unit. Supports `celsius` and `fahrenheit`. |
+| `FORECAST_NOMINATIM_USER_AGENT` | `ForecastApplication/1.0` | User-Agent sent to Nominatim. Set this to identify your app. |
+| `FORECAST_RATE_LIMIT_COUNT` | `30` | Number of forecast requests allowed per rate limit window. |
+| `FORECAST_RATE_LIMIT_WINDOW_SECONDS` | `3600` | Rate limit window in seconds. |
+| `SECRET_KEY_BASE` | none | Required for Docker production mode. |
+| `FORECAST_DOCKER_PORT` | `3000` | Host port used by Docker Compose. |
+| `RAILS_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts allowed in production. |
+| `RAILS_FORCE_SSL` | `false` | Enables Rails SSL redirects and secure cookies in production. |
 
-* Database initialization
+For local development:
 
-* How to run the test suite
+```bash
+cp .env.example .env
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+For Docker:
 
-* Deployment instructions
+```bash
+cp .env.docker.example .env.docker
+bin/rails secret
+```
 
-* ...
-# forecast-application
-# forecast-application
-# forecast-application
+Paste the generated secret into `SECRET_KEY_BASE` in `.env.docker`.
+
+## Run Locally
+
+Install dependencies and prepare the database:
+
+```bash
+bin/setup --skip-server
+```
+
+Start Rails:
+
+```bash
+bin/dev
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+## Run With Docker
+
+Run with built-in local defaults:
+
+```bash
+docker compose up --build
+```
+
+Open:
+
+```text
+http://localhost:3000
+```
+
+Run with `.env.docker` overrides:
+
+```bash
+docker compose --env-file .env.docker up --build
+```
+
+Stop Docker:
+
+```bash
+docker compose down
+```
+
+The Docker setup runs Rails in production mode, maps `FORECAST_DOCKER_PORT` to the container, and stores SQLite/Solid Cache files in the `forecast_storage` Docker volume.
+
+## How To Use The App
+
+1. Open the home page.
+2. Enter a postal code, zip code, or address.
+3. Choose Celsius or Fahrenheit.
+4. Submit the form.
+5. Review the location name and 7-day forecast table with minimum and maximum temperatures.
+
+Examples:
+
+```text
+10001
+New York, NY 10001
+1600 Pennsylvania Avenue NW, Washington, DC
+Toronto M5V
+Berlin 10115
+```
+
+When a result comes from the 30-minute cache, the page displays a `Retrieved from cache` indicator above the forecast table.
+
+## How Location Search Works
+
+The app sends the user input to Nominatim as a search query. Nominatim converts the query into latitude and longitude, then the app sends those coordinates to Open-Meteo to retrieve the forecast.
+
+Postal codes can be ambiguous internationally. A query like `10001` is usually resolved as New York, NY in the United States, but Nominatim decides the best match from its global OpenStreetMap data. For more precise results, include city, region, or country in the search, such as `10001 New York USA`.
+
+## Caching
+
+Forecast responses are cached for 30 minutes by normalized postal code/address and temperature unit. Repeating the same search during that window returns the cached forecast and shows the cache indicator.
+
+## Tests
+
+Run the test suite:
+
+```bash
+bundle exec rspec
+```
+
+If you use mise:
+
+```bash
+mise exec -- bundle exec rspec
+```
