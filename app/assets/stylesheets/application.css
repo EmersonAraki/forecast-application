@@ -8,3 +8,60 @@
  *
  * Consider organizing styles into separate files for maintainability.
  */
+
+.forecast-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 48px auto;
+  font-family: system-ui, sans-serif;
+}
+
+.forecast-search {
+  margin-bottom: 32px;
+}
+
+.forecast-form {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field input,
+.field select,
+.forecast-form input[type="submit"] {
+  min-height: 40px;
+  font: inherit;
+}
+
+.forecast-form input[type="submit"] {
+  width: fit-content;
+  padding: 0 16px;
+}
+
+.forecast-error {
+  color: #a40000;
+  font-weight: 600;
+}
+
+.forecast-cache-indicator {
+  display: inline-block;
+  padding: 4px 8px;
+  border: 1px solid #737373;
+  font-size: 0.9rem;
+}
+
+.forecast-results table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.forecast-results th,
+.forecast-results td {
+  padding: 10px;
+  border-bottom: 1px solid #d7d7d7;
+  text-align: left;
+}

@@ -9,6 +9,11 @@
 
 # Ignore all environment files.
 /.env*
+!/.env.example
+!/.env.docker.example
+
+# Ignore local planning artifacts.
+/docs/
 
 # Ignore all logfiles and tempfiles.
 /log/*
@@ -32,4 +37,3 @@
 
 # Ignore key files for decrypting credentials and more.
 /config/*.key
-

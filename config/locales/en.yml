@@ -28,4 +28,40 @@
 #       enabled: "ON"
 
 en:
-  hello: "Hello world"
+  app:
+    name: "Forecast Application"
+    pwa_name: "ForecastApplication"
+    pwa_description: "ForecastApplication."
+  clients:
+    nominatim:
+      default_user_agent: "ForecastApplication/1.0"
+      http_error: "Nominatim returned HTTP %{code}"
+      invalid_response: "Invalid Nominatim response: %{message}"
+      request_failed: "Nominatim request failed: %{message}"
+    open_meteo:
+      http_error: "Open-Meteo returned HTTP %{code}"
+      invalid_forecast: "Invalid Open-Meteo daily forecast: %{message}"
+      invalid_forecast_length: "Invalid Open-Meteo daily forecast length"
+      request_failed: "Open-Meteo request failed: %{message}"
+  forecasts:
+    cache_indicator: "Retrieved from cache"
+    errors:
+      blank_query: "Enter a postal code or address."
+      external_error: "Forecast is unavailable right now. Please try again."
+      no_location: "No location found for that search."
+      rate_limited: "Too many forecast requests. Please wait a few minutes and try again."
+    index:
+      query_label: "Postal code or address"
+      submit: "Get forecast"
+      table:
+        date: "Date"
+        maximum: "Maximum"
+        minimum: "Minimum"
+      temperature_unit: "Temperature unit"
+      title: "Forecast"
+      unit_label: "Temperature unit"
+    logs:
+      lookup_failed: "Forecast lookup failed: %{error_class}: %{message}"
+    units:
+      celsius: "Celsius"
+      fahrenheit: "Fahrenheit"

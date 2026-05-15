@@ -1,0 +1,52 @@
+<main class="forecast-page">
+  <section class="forecast-search">
+    <h1><%= t("forecasts.index.title") %></h1>
+
+    <%= form_with url: forecast_path, method: :get, local: true, class: "forecast-form" do |form| %>
+      <div class="field">
+        <%= form.label :query, t("forecasts.index.query_label") %>
+        <%= form.text_field :query, value: @query, autocomplete: "postal-code", required: true %>
+      </div>
+
+      <div class="field">
+        <%= form.label :unit, t("forecasts.index.unit_label") %>
+        <%= form.select :unit, [[t("forecasts.units.celsius"), Forecast::Unit::CELSIUS], [t("forecasts.units.fahrenheit"), Forecast::Unit::FAHRENHEIT]], selected: @unit %>
+      </div>
+
+      <%= form.submit t("forecasts.index.submit") %>
+    <% end %>
+  </section>
+
+  <% if @error_message.present? %>
+    <p class="forecast-error"><%= @error_message %></p>
+  <% elsif defined?(@result) && @result&.success? %>
+    <section class="forecast-results">
+      <h2><%= @result.location.name %></h2>
+      <p><%= t("forecasts.index.temperature_unit") %>: <%= t("forecasts.units.#{@result.unit}") %></p>
+      <% if @result.from_cache? %>
+        <p class="forecast-cache-indicator"><%= t("forecasts.cache_indicator") %></p>
+      <% end %>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><%= t("forecasts.index.table.date") %></th>
+            <th scope="col"><%= t("forecasts.index.table.minimum") %></th>
+            <th scope="col"><%= t("forecasts.index.table.maximum") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @result.daily_forecasts.each do |forecast| %>
+            <tr>
+              <td><%= forecast.date.to_fs(:long) %></td>
+              <td><%= forecast.min_temperature %></td>
+              <td><%= forecast.max_temperature %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  <% elsif defined?(@result) && @result&.message.present? %>
+    <p class="forecast-error"><%= @result.message %></p>
+  <% end %>
+</main>
