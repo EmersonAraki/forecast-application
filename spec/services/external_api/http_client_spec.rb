@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe ExternalApi::HttpClient do
   describe ".get" do
-    it "performs get requests with configured timeouts and headers" do
+    it "performs get requests with configured timeouts and headers", :aggregate_failures do
       uri = URI("https://example.test/weather")
       response = instance_double(Net::HTTPResponse)
       captured_request = nil

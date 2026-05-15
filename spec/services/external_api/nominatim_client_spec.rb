@@ -5,7 +5,7 @@ require "rails_helper"
 
 RSpec.describe ExternalApi::NominatimClient do
   describe "#search" do
-    it "requests one jsonv2 result with a clear user agent" do
+    it "requests one jsonv2 result with a clear user agent", :aggregate_failures do
       response = instance_double(Net::HTTPResponse, code: "200", body: <<~JSON)
         [
           {
@@ -43,7 +43,7 @@ RSpec.describe ExternalApi::NominatimClient do
       expect(captured_request.uri.query).to include("countrycodes=us")
     end
 
-    it "sends postal codes through the structured postalcode parameter" do
+    it "sends postal codes through the structured postalcode parameter", :aggregate_failures do
       response = instance_double(Net::HTTPResponse, code: "200", body: <<~JSON)
         [
           {
@@ -72,7 +72,7 @@ RSpec.describe ExternalApi::NominatimClient do
       expect(captured_request.uri.query).to include("countrycodes=us")
     end
 
-    it "sends full addresses through the free-form query parameter" do
+    it "sends full addresses through the free-form query parameter", :aggregate_failures do
       response = instance_double(Net::HTTPResponse, code: "200", body: <<~JSON)
         [
           {
@@ -107,6 +107,18 @@ RSpec.describe ExternalApi::NominatimClient do
       end
 
       expect(described_class.new.search(query: "missing place", search_mode: Forecast::SearchMode::ADDRESS, country_code: Forecast::Country::UNITED_STATES)).to be_nil
+    end
+
+    it "resolves a real postal code response", :aggregate_failures, :vcr do
+      result = described_class.new.search(
+        query: "10001",
+        search_mode: Forecast::SearchMode::POSTAL_CODE,
+        country_code: Forecast::Country::UNITED_STATES
+      )
+
+      expect(result.name).to include("New York")
+      expect(result.latitude).to be_a(Float)
+      expect(result.longitude).to be_a(Float)
     end
 
     it "raises an error for non-successful responses" do

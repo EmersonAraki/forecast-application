@@ -3,28 +3,11 @@
 require "rails_helper"
 
 RSpec.describe Forecast::Lookup do
-  let(:location) do
-    Forecast::Location.new(
-      name: "Paris, Ile-de-France, France",
-      latitude: 48.8535,
-      longitude: 2.3484
-    )
-  end
-
-  let(:daily_forecasts) do
-    [
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 14), min_temperature: 11.2, max_temperature: 20.4),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 15), min_temperature: 12.0, max_temperature: 21.1),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 16), min_temperature: 10.5, max_temperature: 18.9),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 17), min_temperature: 9.8, max_temperature: 19.2),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 18), min_temperature: 13.4, max_temperature: 22.0),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 19), min_temperature: 14.1, max_temperature: 23.5),
-      Forecast::DailyForecast.new(date: Date.new(2026, 5, 20), min_temperature: 13.8, max_temperature: 24.0)
-    ].freeze
-  end
+  let(:location) { build(:forecast_location) }
+  let(:daily_forecasts) { build_list(:daily_forecast, 7) }
 
   let(:geocoder) { instance_double(ExternalApi::NominatimClient, search: location) }
-  let(:weather_client) { instance_double(ExternalApi::OpenMeteoClient, forecast: daily_forecasts) }
+  let(:weather_client) { instance_double(ExternalApi::OpenMeteoClient, forecast: { current_temperature: 18.5, daily_forecasts: daily_forecasts }) }
   let(:cache) { ActiveSupport::Cache::MemoryStore.new }
 
   describe ".normalize_query" do
@@ -34,7 +17,7 @@ RSpec.describe Forecast::Lookup do
   end
 
   describe ".normalize_unit" do
-    it "defaults blank units to celsius" do
+    it "defaults blank units to celsius", :aggregate_failures do
       expect(described_class.normalize_unit(nil)).to eq(Forecast::Unit::CELSIUS)
       expect(described_class.normalize_unit("")).to eq(Forecast::Unit::CELSIUS)
     end
@@ -49,7 +32,7 @@ RSpec.describe Forecast::Lookup do
   end
 
   describe ".normalize_search_mode" do
-    it "defaults blank modes to postal code" do
+    it "defaults blank modes to postal code", :aggregate_failures do
       expect(described_class.normalize_search_mode(nil)).to eq(Forecast::SearchMode::POSTAL_CODE)
       expect(described_class.normalize_search_mode("")).to eq(Forecast::SearchMode::POSTAL_CODE)
     end
@@ -60,7 +43,7 @@ RSpec.describe Forecast::Lookup do
   end
 
   describe ".normalize_country_code" do
-    it "defaults blank countries to the United States" do
+    it "defaults blank countries to the United States", :aggregate_failures do
       expect(described_class.normalize_country_code(nil)).to eq(Forecast::Country::UNITED_STATES)
       expect(described_class.normalize_country_code("")).to eq(Forecast::Country::UNITED_STATES)
     end
@@ -93,7 +76,7 @@ RSpec.describe Forecast::Lookup do
       ).to eq(true)
     end
 
-    it "returns false for cache misses and blank queries" do
+    it "returns false for cache misses and blank queries", :aggregate_failures do
       expect(
         described_class.cached?(
           query: "Paris",
@@ -116,7 +99,7 @@ RSpec.describe Forecast::Lookup do
   end
 
   describe ".call" do
-    it "returns validation failure for blank query without calling clients" do
+    it "returns validation failure for blank query without calling clients", :aggregate_failures do
       result = described_class.call(
         query: " ",
         unit: Forecast::Unit::CELSIUS,
@@ -132,7 +115,7 @@ RSpec.describe Forecast::Lookup do
       expect(weather_client).not_to have_received(:forecast)
     end
 
-    it "returns a successful forecast result" do
+    it "returns a successful forecast result", :aggregate_failures do
       result = described_class.call(
         query: " Paris ",
         unit: Forecast::Unit::CELSIUS,
@@ -152,7 +135,7 @@ RSpec.describe Forecast::Lookup do
       expect(weather_client).to have_received(:forecast).with(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::CELSIUS)
     end
 
-    it "caches successful results for repeated normalized query and unit requests" do
+    it "caches successful results for repeated normalized query and unit requests", :aggregate_failures do
       2.times do
         described_class.call(
           query: "  Paris  ",
@@ -169,7 +152,7 @@ RSpec.describe Forecast::Lookup do
       expect(weather_client).to have_received(:forecast).once
     end
 
-    it "marks results returned from cache" do
+    it "marks results returned from cache", :aggregate_failures do
       first_result = described_class.call(
         query: "Paris",
         unit: Forecast::Unit::CELSIUS,
@@ -193,7 +176,7 @@ RSpec.describe Forecast::Lookup do
       expect(second_result).to be_from_cache
     end
 
-    it "uses separate cache keys for celsius and fahrenheit" do
+    it "uses separate cache keys for celsius and fahrenheit", :aggregate_failures do
       described_class.call(query: "Paris", unit: Forecast::Unit::CELSIUS, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES, geocoder: geocoder, weather_client: weather_client, cache: cache)
       described_class.call(query: "Paris", unit: Forecast::Unit::FAHRENHEIT, search_mode: Forecast::SearchMode::POSTAL_CODE, country_code: Forecast::Country::UNITED_STATES, geocoder: geocoder, weather_client: weather_client, cache: cache)
 
@@ -201,7 +184,7 @@ RSpec.describe Forecast::Lookup do
       expect(weather_client).to have_received(:forecast).with(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::FAHRENHEIT).once
     end
 
-    it "does not cache no-location failures" do
+    it "does not cache no-location failures", :aggregate_failures do
       no_match_geocoder = instance_double(ExternalApi::NominatimClient, search: nil)
 
       2.times do
@@ -222,7 +205,7 @@ RSpec.describe Forecast::Lookup do
       expect(weather_client).not_to have_received(:forecast)
     end
 
-    it "does not cache external API failures" do
+    it "does not cache external API failures", :aggregate_failures do
       failing_weather_client = instance_double(ExternalApi::OpenMeteoClient)
       allow(failing_weather_client).to receive(:forecast).and_raise(ExternalApi::OpenMeteoClient::Error, "bad response")
 

@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe ExternalApi::ViaCepClient do
   describe "#lookup" do
-    it "returns a Brazilian postal address for a valid CEP" do
+    it "returns a Brazilian postal address for a valid CEP", :aggregate_failures do
       response = instance_double(Net::HTTPResponse, code: "200", body: {
         cep: "08674-290",
         logradouro: "Rua Pedro José Papaiz",
@@ -40,6 +40,13 @@ RSpec.describe ExternalApi::ViaCepClient do
       end
 
       expect(described_class.new.lookup("00000000")).to be_nil
+    end
+
+    it "retrieves a real Brazilian CEP response", :aggregate_failures, :vcr do
+      result = described_class.new.lookup("08674290")
+
+      expect(result).to be_present
+      expect(result.search_queries).to include("Suzano, SP, Brasil")
     end
   end
 end
