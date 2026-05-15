@@ -30,12 +30,13 @@ RSpec.describe ExternalApi::OpenMeteoClient do
         block.call(http)
       end
 
-      result = described_class.new.forecast(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::FAHRENHEIT)
+      result = described_class.new(base_url: "https://open-meteo.example.test/v1/forecast").forecast(latitude: 48.8535, longitude: 2.3484, unit: Forecast::Unit::FAHRENHEIT)
 
       expect(result.length).to eq(7)
       expect(result.first.date).to eq(Date.new(2026, 5, 14))
       expect(result.first.min_temperature).to eq(11.2)
       expect(result.first.max_temperature).to eq(20.4)
+      expect(captured_request.uri.host).to eq("open-meteo.example.test")
       expect(captured_request.uri.query).to include("forecast_days=7")
       expect(captured_request.uri.query).to include("timezone=auto")
       expect(captured_request.uri.query).to include("temperature_unit=fahrenheit")

@@ -7,7 +7,9 @@ module ExternalApi
   class OpenMeteoClient
     class Error < ExternalApi::Error; end
 
-    BASE_URL = "https://api.open-meteo.com/v1/forecast"
+    def initialize(base_url: Forecast::Config.open_meteo_base_url)
+      @base_url = base_url
+    end
 
     def forecast(latitude:, longitude:, unit:)
       response = ExternalApi::HttpClient.get(
@@ -24,8 +26,10 @@ module ExternalApi
 
     private
 
+    attr_reader :base_url
+
     def build_uri(latitude:, longitude:, unit:)
-      uri = URI(BASE_URL)
+      uri = URI(base_url)
       uri.query = URI.encode_www_form(
         latitude: latitude,
         longitude: longitude,

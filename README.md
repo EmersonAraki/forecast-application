@@ -17,12 +17,17 @@ The app reads forecast settings from environment variables.
 | --- | --- | --- |
 | `FORECAST_DEFAULT_UNIT` | `celsius` | Default temperature unit. Supports `celsius` and `fahrenheit`. |
 | `FORECAST_NOMINATIM_USER_AGENT` | `ForecastApplication/1.0` | User-Agent sent to Nominatim. Set this to identify your app. |
+| `FORECAST_NOMINATIM_BASE_URL` | `https://nominatim.openstreetmap.org/search` | Nominatim search endpoint. |
+| `FORECAST_OPEN_METEO_BASE_URL` | `https://api.open-meteo.com/v1/forecast` | Open-Meteo forecast endpoint. |
+| `FORECAST_VIA_CEP_BASE_URL` | `https://viacep.com.br/ws` | ViaCEP endpoint used for Brazilian postal-code fallback. |
 | `FORECAST_RATE_LIMIT_COUNT` | `30` | Number of forecast requests allowed per rate limit window. |
 | `FORECAST_RATE_LIMIT_WINDOW_SECONDS` | `3600` | Rate limit window in seconds. |
 | `SECRET_KEY_BASE` | none | Required for Docker production mode. |
 | `FORECAST_DOCKER_PORT` | `3000` | Host port used by Docker Compose. |
 | `RAILS_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hosts allowed in production. |
 | `RAILS_FORCE_SSL` | `false` | Enables Rails SSL redirects and secure cookies in production. |
+
+Nominatim, Open-Meteo, and ViaCEP do not require API keys for this app. If a paid provider is added later, store its key in env or Rails credentials and keep it out of git.
 
 For local development:
 
