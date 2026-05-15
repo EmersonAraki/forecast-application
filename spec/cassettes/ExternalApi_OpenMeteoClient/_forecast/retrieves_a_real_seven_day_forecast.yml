@@ -1,0 +1,36 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://api.open-meteo.com/v1/forecast?current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=7&latitude=40.7506&longitude=-73.9971&temperature_unit=celsius&timezone=auto
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Ruby
+      Host:
+      - api.open-meteo.com
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Fri, 15 May 2026 22:10:25 GMT
+      Content-Type:
+      - application/json; charset=utf-8
+      Transfer-Encoding:
+      - chunked
+      Connection:
+      - keep-alive
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        eyJsYXRpdHVkZSI6NDAuNzM2NDEyLCJsb25naXR1ZGUiOi03My45ODQxLCJnZW5lcmF0aW9udGltZV9tcyI6MC4wNjE2MzEyMDI2OTc3NTM5MDYsInV0Y19vZmZzZXRfc2Vjb25kcyI6LTE0NDAwLCJ0aW1lem9uZSI6IkFtZXJpY2EvTmV3X1lvcmsiLCJ0aW1lem9uZV9hYmJyZXZpYXRpb24iOiJHTVQtNCIsImVsZXZhdGlvbiI6MjAuMCwiY3VycmVudF91bml0cyI6eyJ0aW1lIjoiaXNvODYwMSIsImludGVydmFsIjoic2Vjb25kcyIsInRlbXBlcmF0dXJlXzJtIjoiXHUwMGIwQyJ9LCJjdXJyZW50Ijp7InRpbWUiOiIyMDI2LTA1LTE1VDIyOjAwIiwiaW50ZXJ2YWwiOjkwMCwidGVtcGVyYXR1cmVfMm0iOjE4LjV9LCJkYWlseV91bml0cyI6eyJ0aW1lIjoiaXNvODYwMSIsInRlbXBlcmF0dXJlXzJtX21heCI6Ilx1MDBiMEMiLCJ0ZW1wZXJhdHVyZV8ybV9taW4iOiJcdTAwYjBDIn0sImRhaWx5Ijp7InRpbWUiOlsiMjAyNi0wNS0xNSIsIjIwMjYtMDUtMTYiLCIyMDI2LTA1LTE3IiwiMjAyNi0wNS0xOCIsIjIwMjYtMDUtMTkiLCIyMDI2LTA1LTIwIiwiMjAyNi0wNS0yMSJdLCJ0ZW1wZXJhdHVyZV8ybV9tYXgiOlsxOS43LDI2LjIsMzAuMywyNS40LDM0LjEsMzQuMSwyNS4yXSwidGVtcGVyYXR1cmVfMm1fbWluIjpbOS42LDEwLjEsMTYuOCwxOC4zLDE4LjIsMjIuMywxMi4xXX19
+  recorded_at: Fri, 15 May 2026 22:10:25 GMT
+recorded_with: VCR 6.3.1

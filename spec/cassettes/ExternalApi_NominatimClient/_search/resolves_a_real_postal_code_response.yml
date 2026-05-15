@@ -1,0 +1,60 @@
+---
+http_interactions:
+- request:
+    method: get
+    uri: https://nominatim.openstreetmap.org/search?countrycodes=us&format=jsonv2&limit=1&postalcode=10001
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - ForecastApplication/1.0
+      Host:
+      - nominatim.openstreetmap.org
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Connection:
+      - keep-alive
+      Content-Length:
+      - '418'
+      Server:
+      - gunicorn/asgi
+      X-Nominatim-Server:
+      - longma.openstreetmap.org
+      Content-Type:
+      - application/json; charset=utf-8
+      Accept-Ranges:
+      - bytes
+      Age:
+      - '3502'
+      Date:
+      - Fri, 15 May 2026 22:10:24 GMT
+      Via:
+      - 1.1 varnish
+      X-Served-By:
+      - cache-gru-sbgr1930029-GRU, cache-gru-sbsp2090034-GRU
+      X-Cache:
+      - MISS, HIT
+      X-Cache-Hits:
+      - 0, 0
+      X-Timer:
+      - S1778883024.179920,VS0,VE1
+      Vary:
+      - accept-language, Accept-Encoding
+      Strict-Transport-Security:
+      - max-age=300
+      Alt-Svc:
+      - h3=":443";ma=86400,h3-29=":443";ma=86400,h3-27=":443";ma=86400
+    body:
+      encoding: ASCII-8BIT
+      string: !binary |-
+        W3sicGxhY2VfaWQiOjM4MjU1NDU4OSwibGljZW5jZSI6IkRhdGEgwqkgT3BlblN0cmVldE1hcCBjb250cmlidXRvcnMsIE9EYkwgMS4wLiBodHRwOi8vb3NtLm9yZy9jb3B5cmlnaHQiLCJsYXQiOiI0MC43NDg1NzIyIiwibG9uIjoiLTczLjk5NDAxODkiLCJjYXRlZ29yeSI6InBsYWNlIiwidHlwZSI6InBvc3Rjb2RlIiwicGxhY2VfcmFuayI6MjEsImltcG9ydGFuY2UiOjAuMTIwMDA5OTk5OTk5OTk5OTUsImFkZHJlc3N0eXBlIjoicG9zdGNvZGUiLCJuYW1lIjoiMTAwMDEiLCJkaXNwbGF5X25hbWUiOiIxMDAwMSwgTWFuaGF0dGFuLCBOZXcgWW9yayBDb3VudHksIE5ldyBZb3JrLCBVbml0ZWQgU3RhdGVzIiwiYm91bmRpbmdib3giOlsiNDAuNzAzNTM1OCIsIjQwLjc5MzYwODIiLCItNzQuMDUzMjM4MCIsIi03My45MzQ4MDE0Il19XQ==
+  recorded_at: Fri, 15 May 2026 22:10:24 GMT
+recorded_with: VCR 6.3.1
