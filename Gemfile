@@ -2,14 +2,10 @@ source "https://rubygems.org"
 
 gem "rails", "~> 8.1.3"
 gem "propshaft"
-gem "sqlite3", ">= 2.1"
 gem "puma", ">= 5.0"
 
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
-
-gem "solid_cache"
-gem "solid_queue"
 
 gem "bootsnap", require: false
 
@@ -36,4 +32,6 @@ end
 group :test do
   gem "capybara"
   gem "selenium-webdriver"
+  gem "vcr", require: false
+  gem "webmock", require: false
 end
