@@ -19,8 +19,6 @@ services:
       RAILS_ALLOWED_HOSTS: ${RAILS_ALLOWED_HOSTS:-localhost,127.0.0.1}
       RAILS_FORCE_SSL: ${RAILS_FORCE_SSL:-false}
       RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
-    volumes:
-      - forecast_storage:/rails/storage
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1/up"]
       interval: 30s
@@ -28,6 +26,3 @@ services:
       retries: 3
       start_period: 10s
     restart: unless-stopped
-
-volumes:
-  forecast_storage:
