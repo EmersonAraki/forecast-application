@@ -1,6 +1,6 @@
 # Forecast Application
 
-Ruby on Rails application that retrieves a 7-day forecast by postal code, zip code, or address. It uses Nominatim for geocoding and Open-Meteo for forecast data.
+Ruby on Rails application that retrieves a 7-day forecast by postal code, zip code, or address. It uses Nominatim for geocoding, Open-Meteo for forecast data, and ViaCEP as a Brazilian postal-code fallback.
 
 ## Requirements
 
@@ -96,9 +96,11 @@ The Docker setup runs Rails in production mode, maps `FORECAST_DOCKER_PORT` to t
 
 1. Open the home page.
 2. Enter a postal code, zip code, or address.
-3. Choose Celsius or Fahrenheit.
-4. Submit the form.
-5. Review the location name and 7-day forecast table with minimum and maximum temperatures.
+3. Choose whether the input is a postal/zip code or an address/location name.
+4. Choose a country. The default is United States.
+5. Choose Celsius or Fahrenheit.
+6. Submit the form.
+7. Review the location name and 7-day forecast table with minimum and maximum temperatures.
 
 Examples:
 
@@ -108,19 +110,24 @@ New York, NY 10001
 1600 Pennsylvania Avenue NW, Washington, DC
 Toronto M5V
 Berlin 10115
+08674290
 ```
 
 When a result comes from the 30-minute cache, the page displays a `Retrieved from cache` indicator above the forecast table.
 
 ## How Location Search Works
 
-The app sends the user input to Nominatim as a search query. Nominatim converts the query into latitude and longitude, then the app sends those coordinates to Open-Meteo to retrieve the forecast.
+The app converts the user input into latitude and longitude, then sends those coordinates to Open-Meteo to retrieve the forecast.
 
-Postal codes can be ambiguous internationally. A query like `10001` is usually resolved as New York, NY in the United States, but Nominatim decides the best match from its global OpenStreetMap data. For more precise results, include city, region, or country in the search, such as `10001 New York USA`.
+Postal/zip code mode sends a structured Nominatim request with `postalcode` and the selected `countrycodes` value. Address/location mode sends a free-form `q` request with the selected country filter.
+
+Brazilian postal codes can be missing from Nominatim/OpenStreetMap data. For Brazil postal-code searches, the app first tries Nominatim directly. If that returns no result, it resolves the CEP with ViaCEP and tries Nominatim again with address fallbacks, ending at city/state level when a street-level match is unavailable. For example, `08674290` resolves through ViaCEP to Suzano, SP and can return a city-level forecast.
 
 ## Caching
 
-Forecast responses are cached for 30 minutes by normalized postal code/address and temperature unit. Repeating the same search during that window returns the cached forecast and shows the cache indicator.
+Forecast responses are cached for 30 minutes by normalized query, country, search mode, and temperature unit. Repeating the same search during that window returns the cached forecast and shows the cache indicator.
+
+Cached forecasts bypass the lookup rate limit. Cache misses are still rate limited.
 
 ## Tests
 
