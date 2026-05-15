@@ -77,13 +77,16 @@ class Forecast::Lookup
     location = geocoder.search(query: query, search_mode: search_mode, country_code: country_code)
     return Forecast::Result.no_location(unit: unit) if location.nil?
 
+    forecast_data = weather_client.forecast(
+      latitude: location.latitude,
+      longitude: location.longitude,
+      unit: unit
+    )
+
     Forecast::Result.success(
       location: location,
-      daily_forecasts: weather_client.forecast(
-        latitude: location.latitude,
-        longitude: location.longitude,
-        unit: unit
-      ),
+      current_temperature: forecast_data[:current_temperature],
+      daily_forecasts: forecast_data[:daily_forecasts],
       unit: unit
     )
   end

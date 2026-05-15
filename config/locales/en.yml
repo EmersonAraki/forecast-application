@@ -59,6 +59,7 @@ en:
       jp: "Japan"
       pt: "Portugal"
       us: "United States"
+    current_temperature: "Current Temperature"
     errors:
       blank_query: "Enter a postal code or address."
       external_error: "Forecast is unavailable right now. Please try again."

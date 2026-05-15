@@ -2,12 +2,13 @@
 
 module Forecast
   class Result
-    attr_reader :status, :location, :daily_forecasts, :unit, :message
+    attr_reader :status, :location, :current_temperature, :daily_forecasts, :unit, :message
 
-    def self.success(location:, daily_forecasts:, unit:, from_cache: false)
+    def self.success(location:, current_temperature:, daily_forecasts:, unit:, from_cache: false)
       new(
         status: :success,
         location: location,
+        current_temperature: current_temperature,
         daily_forecasts: daily_forecasts,
         unit: unit,
         message: nil,
@@ -19,6 +20,7 @@ module Forecast
       new(
         status: :validation_error,
         location: nil,
+        current_temperature: nil,
         daily_forecasts: [].freeze,
         unit: unit,
         message: I18n.t("forecasts.errors.blank_query"),
@@ -30,6 +32,7 @@ module Forecast
       new(
         status: :no_location,
         location: nil,
+        current_temperature: nil,
         daily_forecasts: [].freeze,
         unit: unit,
         message: I18n.t("forecasts.errors.no_location"),
@@ -41,6 +44,7 @@ module Forecast
       new(
         status: :external_error,
         location: nil,
+        current_temperature: nil,
         daily_forecasts: [].freeze,
         unit: unit,
         message: I18n.t("forecasts.errors.external_error"),
@@ -48,9 +52,10 @@ module Forecast
       )
     end
 
-    def initialize(status:, location:, daily_forecasts:, unit:, message:, from_cache:)
+    def initialize(status:, location:, current_temperature:, daily_forecasts:, unit:, message:, from_cache:)
       @status = status
       @location = location
+      @current_temperature = current_temperature
       @daily_forecasts = daily_forecasts.freeze
       @unit = unit
       @message = message
@@ -80,6 +85,7 @@ module Forecast
     def cached_copy
       self.class.success(
         location: location,
+        current_temperature: current_temperature,
         daily_forecasts: daily_forecasts,
         unit: unit,
         from_cache: true

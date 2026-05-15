@@ -33,6 +33,7 @@
     <section class="forecast-results">
       <h2><%= @result.location.name %></h2>
       <p><%= t("forecasts.index.temperature_unit") %>: <%= t("forecasts.units.#{@result.unit}") %></p>
+      <p><strong><%= t("forecasts.current_temperature") %>: <%= @result.current_temperature %></strong></p>
       <% if @result.from_cache? %>
         <p class="forecast-cache-indicator"><%= t("forecasts.cache_indicator") %></p>
       <% end %>

@@ -17,9 +17,15 @@ module ExternalApi
         error_class: Error,
         request_failed_message: ->(error) { I18n.t("clients.open_meteo.request_failed", message: error.message) }
       )
+
       raise Error, I18n.t("clients.open_meteo.http_error", code: response.code) unless response.code.to_i.between?(200, 299)
 
-      build_daily_forecasts(JSON.parse(response.body).fetch("daily"))
+      parsed = JSON.parse(response.body)
+
+      {
+        current_temperature: parsed.dig("current", "temperature_2m"),
+        daily_forecasts: build_daily_forecasts(parsed.fetch("daily"))
+      }
     rescue Date::Error, JSON::ParserError, KeyError, TypeError => error
       raise Error, I18n.t("clients.open_meteo.invalid_forecast", message: error.message)
     end
@@ -33,6 +39,7 @@ module ExternalApi
       uri.query = URI.encode_www_form(
         latitude: latitude,
         longitude: longitude,
+        current: "temperature_2m",
         daily: "temperature_2m_max,temperature_2m_min",
         forecast_days: 7,
         timezone: "auto",
