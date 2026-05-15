@@ -7,15 +7,17 @@ module ExternalApi
   class NominatimClient
     class Error < ExternalApi::Error; end
 
-    BASE_URL = "https://nominatim.openstreetmap.org/search"
-
-    def initialize(user_agent: Forecast::Config.nominatim_user_agent.presence || I18n.t("clients.nominatim.default_user_agent"))
+    def initialize(
+      base_url: Forecast::Config.nominatim_base_url,
+      user_agent: Forecast::Config.nominatim_user_agent.presence || I18n.t("clients.nominatim.default_user_agent")
+    )
+      @base_url = base_url
       @user_agent = user_agent
     end
 
-    def search(query)
+    def search(query:, search_mode:, country_code:)
       response = ExternalApi::HttpClient.get(
-        uri: build_uri(query),
+        uri: build_uri(query: query, search_mode: search_mode, country_code: country_code),
         headers: { "User-Agent" => user_agent },
         error_class: Error,
         request_failed_message: ->(error) { I18n.t("clients.nominatim.request_failed", message: error.message) }
@@ -36,16 +38,26 @@ module ExternalApi
 
     private
 
-    attr_reader :user_agent
+    attr_reader :base_url, :user_agent
 
-    def build_uri(query)
-      uri = URI(BASE_URL)
-      uri.query = URI.encode_www_form(
-        q: query,
-        format: "jsonv2",
-        limit: 1
-      )
+    def build_uri(query:, search_mode:, country_code:)
+      uri = URI(base_url)
+      uri.query = URI.encode_www_form(search_params(query: query, search_mode: search_mode, country_code: country_code))
       uri
+    end
+
+    def search_params(query:, search_mode:, country_code:)
+      base_params = {
+        format: "jsonv2",
+        limit: 1,
+        countrycodes: country_code
+      }
+
+      if search_mode == Forecast::SearchMode::POSTAL_CODE
+        base_params.merge(postalcode: query)
+      else
+        base_params.merge(q: query)
+      end
     end
 
     def parse_results(body)
