@@ -6,7 +6,6 @@ Ruby on Rails application that retrieves a 7-day forecast by postal code, zip co
 
 - Ruby 4.0.3
 - Bundler
-- SQLite
 - Docker and Docker Compose, if running with Docker
 
 ## Configuration
@@ -46,7 +45,7 @@ Paste the generated secret into `SECRET_KEY_BASE` in `.env.docker`.
 
 ## Run Locally
 
-Install dependencies and prepare the database:
+Install dependencies:
 
 ```bash
 bin/setup --skip-server
@@ -90,7 +89,7 @@ Stop Docker:
 docker compose down
 ```
 
-The Docker setup runs Rails in production mode, maps `FORECAST_DOCKER_PORT` to the container, and stores SQLite/Solid Cache files in the `forecast_storage` Docker volume.
+The Docker setup runs Rails in production mode and maps `FORECAST_DOCKER_PORT` to the container.
 
 ## How To Use The App
 
@@ -100,7 +99,7 @@ The Docker setup runs Rails in production mode, maps `FORECAST_DOCKER_PORT` to t
 4. Choose a country. The default is United States.
 5. Choose Celsius or Fahrenheit.
 6. Submit the form.
-7. Review the location name and 7-day forecast table with minimum and maximum temperatures.
+7. Review the location name, current temperature, and 7-day forecast table with minimum and maximum temperatures.
 
 Examples:
 
@@ -137,8 +136,4 @@ Run the test suite:
 bundle exec rspec
 ```
 
-If you use mise:
-
-```bash
-mise exec -- bundle exec rspec
-```
+External API specs use VCR cassettes in `spec/cassettes`, so recorded Nominatim, Open-Meteo, and ViaCEP examples replay without repeated network calls.
